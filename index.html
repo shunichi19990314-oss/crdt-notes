@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRDT Notes — Local-first collaborative notes, no server</title>
+<meta name="description" content="Local-first collaborative notes powered by a from-scratch CRDT (RGA). Open two tabs and type — edits merge without a server.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>CRDT Notes</h1>
+    <p class="tagline" data-i18n="tagline">Local-first collaborative notes. No server, no account — just math.</p>
+  </div>
+  <div class="header-actions">
+    <span id="syncBadge" class="badge online" data-i18n="synced">● Synced</span>
+    <button id="langBtn" class="btn small" type="button">日本語</button>
+  </div>
+</header>
+
+<main>
+  <section class="editor-card">
+    <div class="editor-toolbar">
+      <div class="identity">
+        <span id="myDot" class="dot"></span>
+        <input id="myName" type="text" maxlength="20" value="You" aria-label="Your display name">
+      </div>
+      <div class="toolbar-buttons">
+        <button id="demoBtn" class="btn" type="button" data-i18n="demo">▶ Load demo text</button>
+        <button id="botBtn" class="btn" type="button" data-i18n="bot">🤖 Simulated peer</button>
+        <button id="offlineBtn" class="btn" type="button" data-i18n="goOffline">📴 Go offline</button>
+        <button id="exportBtn" class="btn" type="button" data-i18n="export">Export JSON</button>
+        <button id="importBtn" class="btn" type="button" data-i18n="import">Import JSON</button>
+        <input id="importFile" type="file" accept="application/json" hidden>
+        <button id="clearBtn" class="btn danger" type="button" data-i18n="clear">Clear</button>
+      </div>
+    </div>
+    <textarea id="editor" rows="14" spellcheck="false"
+      placeholder="Type here… then open this page in a second tab and keep typing. Both tabs stay in sync — with no server in between."></textarea>
+    <div class="editor-footer">
+      <span id="charCount">0 chars</span>
+      <span id="peerList" class="peers"></span>
+    </div>
+  </section>
+
+  <section class="panels">
+    <div class="panel">
+      <h2 data-i18n="howTitle">How it works</h2>
+      <ol class="how">
+        <li data-i18n="how1">Every character is a node in a tree, stamped with a Lamport clock + your tab id.</li>
+        <li data-i18n="how2">Edits travel between tabs over <code>BroadcastChannel</code> — nothing leaves your browser.</li>
+        <li data-i18n="how3">Each tab applies the same set of operations in any order and always lands on the same text. That is convergence.</li>
+        <li data-i18n="how4">Go offline, keep typing, then reconnect: queued edits merge automatically, nothing is lost.</li>
+      </ol>
+      <p class="hint" data-i18n="hint">Tip: open this page in two tabs side by side, or start the simulated peer.</p>
+    </div>
+
+    <div class="panel">
+      <h2 data-i18n="stateTitle">Replica state</h2>
+      <dl class="stats">
+        <div><dt data-i18n="statSite">Site id</dt><dd id="statSite">–</dd></div>
+        <div><dt data-i18n="statClock">Lamport clock</dt><dd id="statClock">0</dd></div>
+        <div><dt data-i18n="statNodes">Nodes</dt><dd id="statNodes">0</dd></div>
+        <div><dt data-i18n="statChars">Visible chars</dt><dd id="statChars">0</dd></div>
+        <div><dt data-i18n="statTomb">Tombstones</dt><dd id="statTomb">0</dd></div>
+        <div><dt data-i18n="statQueued">Queued ops</dt><dd id="statQueued">0</dd></div>
+      </dl>
+      <h3 data-i18n="logTitle">Operation log</h3>
+      <ul id="opLog" class="op-log"></ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p data-i18n="footer">CRDT Notes — a from-scratch RGA text CRDT in the browser. MIT licensed. Your notes never leave this device.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
